@@ -1,3 +1,10 @@
+## v4.1.0 In progress
+
+### Tech Dept
+* Add DeployConfig.json (ADR-0013 Configuration Management) ([MODPWD-149](https://folio-org.atlassian.net/browse/MODPWD-149))
+
+---
+
 ## v4.0.0 2026-04-16
 
 ### Breaking changes

@@ -1,0 +1,148 @@
+{
+  "_disclaimer": "Default values are calibrated against a defined reference baseline of bugfest environment (currently 3 standalone tenants, and 11 consortia tenants). See ADR-0013 (Module configuration management) for the governance model behind this file.",
+  "description": "mod-password-validator configuration template",
+  "moduleDefaults": {
+    "resources": [
+      {
+        "name": "cpu",
+        "value": "64",
+        "description": "CPU request/limit for container"
+      },
+      {
+        "name": "memory",
+        "value": "1024",
+        "description": "Memory hard limit for container (MiB)"
+      },
+      {
+        "name": "memoryReservation",
+        "value": "896",
+        "description": "Memory reservation (soft limit) for container (MiB)"
+      }
+    ],
+    "java": [
+      {
+        "name": "xmx",
+        "value": "768m",
+        "description": "Maximum Java heap size"
+      },
+      {
+        "name": "MaxMetaspaceSize",
+        "value": "128m",
+        "description": "Maximum Java metaspace size"
+      }
+    ],
+    "deployment": {
+      "isHaSupported": true,
+      "replicasRecommendedCount": 2,
+      "description": "mod-password-validator is stateless (validation rules are stored in PostgreSQL), so multiple instances can run in parallel. While the not_compromised rule is enabled (the default for every tenant), password validation also queries the external Have I Been Pwned range API at https://api.pwnedpasswords.com, so instances need outbound HTTPS access to that host or validation requests fail."
+    },
+    "kong": {
+      "timeouts": {
+        "connect": "60s",
+        "send": "60s",
+        "read": "60s"
+      },
+      "description": "Default Kong proxy timeouts are sufficient: requests are short and make at most a few downstream calls (users, login and the Have I Been Pwned API)."
+    },
+    "EnvVars": [
+      {
+        "name": "JAVA_OPTIONS",
+        "value": "-XX:MaxRAMPercentage=85.0",
+        "description": "JVM options appended by the container entrypoint; an explicit -Xmx, such as the heap size in the java section, takes precedence over -XX:MaxRAMPercentage.",
+        "type": "CONFIG",
+        "essential": false
+      },
+      {
+        "name": "ENV",
+        "value": "folio",
+        "description": "Logical FOLIO environment name; this module has no Kafka integration and does not currently read it.",
+        "type": "CONFIG",
+        "essential": false
+      },
+      {
+        "name": "DB_HOST",
+        "value": null,
+        "description": "PostgreSQL host used in the datasource JDBC URL; the built-in default (localhost) is only suitable for local development.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_PORT",
+        "value": "5432",
+        "description": "PostgreSQL port used in the datasource JDBC URL.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_DATABASE",
+        "value": null,
+        "description": "PostgreSQL database name used in the datasource JDBC URL; the built-in default (db) is only suitable for local development.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_USERNAME",
+        "value": null,
+        "description": "PostgreSQL user the module connects as; the built-in default is only suitable for local development.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_PASSWORD",
+        "value": null,
+        "description": "Password for the PostgreSQL user; the built-in default is only suitable for local development.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_CHARSET",
+        "value": "UTF-8",
+        "description": "Character encoding that folio-spring-base sets on PostgreSQL connections.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_QUERYTIMEOUT",
+        "value": "60000",
+        "description": "Statement timeout in milliseconds that folio-spring-base sets on each new database connection; the module sets none when unset.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_MAXPOOLSIZE",
+        "value": "5",
+        "description": "Legacy RMB connection-pool size kept for ModuleDescriptor compatibility; this Spring module does not read it and sizes its HikariCP pool from DB_MAXSHAREDPOOLSIZE.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_MAXSHAREDPOOLSIZE",
+        "value": "10",
+        "description": "Maximum number of connections in each instance's HikariCP pool, applied by folio-spring-base; HikariCP's default of 10 applies when unset, and the RMB variable DB_MAXPOOLSIZE is not read by this module.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_MINSHAREDPOOLSIZE",
+        "value": "0",
+        "description": "Minimum number of idle connections that HikariCP keeps in the pool, applied by folio-spring-base.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_CONNECTIONRELEASEDELAY",
+        "value": "60000",
+        "description": "Idle time in milliseconds after which HikariCP closes a pooled connection, applied by folio-spring-base; 0 keeps idle connections open.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_MAX_LIFETIME",
+        "value": "1800000",
+        "description": "Maximum lifetime in milliseconds of a pooled database connection before HikariCP retires it, applied by folio-spring-base; 0 means unlimited.",
+        "type": "DB",
+        "essential": false
+      }
+    ]
+  }
+}
